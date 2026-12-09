@@ -116,11 +116,15 @@ func BuildQueryBody(req search.OpenSearchQuery) ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("build semantic query clause for hybrid mode: %w", err)
 		}
-		queryClause = map[string]any{
-			"bool": map[string]any{
-				"should":               []any{buildLexicalQueryClause(query, lexicalFields), semanticClause},
-				"minimum_should_match": 1,
-			},
+		if len(lexicalFields) == 0 {
+			queryClause = semanticClause
+		} else {
+			queryClause = map[string]any{
+				"bool": map[string]any{
+					"should":               []any{buildLexicalQueryClause(query, lexicalFields), semanticClause},
+					"minimum_should_match": 1,
+				},
+			}
 		}
 	} else {
 		queryClause = buildLexicalQueryClause(query, lexicalFields)
@@ -162,6 +166,7 @@ func BuildQueryBody(req search.OpenSearchQuery) ([]byte, error) {
 		"query":            queryClause,
 		"track_total_hits": true,
 		"sort":             sortClause(req.SortField, req.SortOrder),
+		"_source":          map[string]any{"excludes": []string{"semantic_fields"}},
 	}
 
 	if len(req.SearchAfter) > 0 {

@@ -595,8 +595,6 @@ func responseSource(source map[string]any) map[string]any {
 	out := make(map[string]any, len(source))
 	maps.Copy(out, source)
 
-	delete(out, "semantic_fields")
-
 	if defaultFields, ok := out["default_fields"].(map[string]any); ok {
 		out["default_fields"] = flattenMap(defaultFields)
 	}

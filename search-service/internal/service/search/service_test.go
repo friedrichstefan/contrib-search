@@ -1017,11 +1017,12 @@ func TestSearchNoFieldsSpecifiedBehaviourUnchanged(t *testing.T) {
 }
 
 func TestSearchResponseStripsSemanticFields(t *testing.T) {
+	// semantic_fields is excluded at the OpenSearch query level via _source.excludes,
+	// so it should never appear in the response source even if the underlying data has it.
 	source := map[string]any{
-		"id":              "1",
-		"kind":            "Account",
-		"default_fields":  map[string]any{"kind": "Account"},
-		"semantic_fields": map[string]any{"description": map[string]any{"embedding": []float64{0.1, 0.2}}},
+		"id":             "1",
+		"kind":           "Account",
+		"default_fields": map[string]any{"kind": "Account"},
 	}
 	searcher := &fakeSearcher{pages: []OpenSearchPage{
 		{Hits: []OpenSearchHit{{ID: "1", Sort: []any{1.0, "1"}, Source: source}}},
